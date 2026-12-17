@@ -67,18 +67,19 @@
     .carousel-wrapper {
       position: relative;
       width: 100%;
-      aspect-ratio: 9 / 16; /* 改成 9:16 直式比例 */
+      padding-top: 177.78%; /* 鎖定 9:16 直式比例，相容所有手機瀏覽器 */
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
       background-color: #e2e8f0;
     }
 
-
     .carousel-slides {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
-      position: relative;
     }
 
     /* 預設全部隱藏，只顯示帶有 .active 的那一張 */
@@ -104,7 +105,6 @@
       display: block;
     }
 
-
     /* ================= RWD 響應式調整 ================= */
     @media (max-width: 768px) {
       .banner-container {
@@ -117,13 +117,13 @@
       }
 
       .container {
-        margin: 24px auto;
-        padding: 0 12px;
+        max-width: 100%;
+        margin: 20px auto;
+        padding: 0 16px;
       }
 
       .carousel-wrapper {
-        aspect-ratio: 9 / 16    ;
-        border-radius: 12px;
+        border-radius: 12px; /* 移除原本會蓋掉比例的 aspect-ratio: 4 / 3 */
       }
 
       .slide {
