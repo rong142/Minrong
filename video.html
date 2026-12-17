@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 加入 Apple 主畫面圖示（iOS Safari 會抓取這張） -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <!-- 可選：設定加入主畫面後顯示的 App 名稱 -->
+  <meta name="apple-mobile-web-app-title" content="紅果短劇">
+
+  <title>RWD 快速變色文字與照片輪播</title>
+  <style>
+    /* 基本重置與變數 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: #f4f6f8;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* ================= 固定快速變色文字區塊（由左到右） ================= */
+    .banner-container {
+      width: 100%;
+      background-color: #1a1a2e;
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .color-text {
+      display: inline-block;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ff3b3b, #ffea00, #00ff87, #00c3ff, #d400ff, #ff3b3b);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: color-shift 1.2s linear infinite;
+    }
+
+    /* 由左到右流動 */
+    @keyframes color-shift {
+      0% {
+        background-position: 300% center;
+      }
+      100% {
+        background-position: 0% center;
+      }
+    }
+
+    /* ================= 主要內容與輪播區塊（9:16 直式比例） ================= */
+    .container {
+      max-width: 420px; /* 限制電腦版最大寬度，避免直式照片拉太長超出螢幕 */
+      margin: 28px auto;
+      padding: 0 20px;
+    }
+
+    .carousel-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16; /* 改成 9:16 直式比例 */
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      background-color: #e2e8f0;
+    }
+
+
+    .carousel-slides {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* 預設全部隱藏，只顯示帶有 .active 的那一張 */
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+
+    /* ================= RWD 響應式調整 ================= */
+    @media (max-width: 768px) {
+      .banner-container {
+        padding: 14px 16px;
+      }
+
+      .color-text {
+        font-size: 1.1rem;
+        letter-spacing: 1px;
+      }
+
+      .container {
+        margin: 24px auto;
+        padding: 0 12px;
+      }
+
+      .carousel-wrapper {
+        aspect-ratio: 4 / 3;
+        border-radius: 12px;
+      }
+
+      .slide {
+        font-size: 1.15rem;
+        text-align: center;
+        padding: 0 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 上方：固定但由左到右快速變色的文字 -->
+  <header class="banner-container">
+    <h1 class="color-text">✨ 哇～紅果不見了 ✨</h1>
+  </header>
+
+  <!-- 下方：直接切換的快速照片輪播區 -->
+  <main class="container">
+    <section class="carousel-wrapper" id="carousel">
+      <div class="carousel-slides" id="slides">
+        
+        <div class="slide placeholder-1 active">
+          <img src="photo1.jpg">
+          <!-- <span>照片輪播預留區 1 (建議比例 16:9)</span> -->
+        </div>
+
+        <div class="slide placeholder-2">
+          <img src="photo2.jpg">
+          <!-- <span>照片輪播預留區 2 (建議比例 16:9)</span> -->    
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+
+    function nextSlide() {
+      slides[currentIndex].classList.remove('active');
+      currentIndex = (currentIndex + 1) % totalSlides;
+      slides[currentIndex].classList.add('active');
+    }
+
+    setInterval(nextSlide, 500);
+  </script>
+</body>
+</html>

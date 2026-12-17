@@ -1837,11 +1837,12 @@ button,
   display: -webkit-flex;
   display: -ms-flex;
   display: flex;
-  -moz-flex-direction: row-reverse;
-  -webkit-flex-direction: row-reverse;
-  -ms-flex-direction: row-reverse;
-  flex-direction: row-reverse;
-  min-height: 100vh; }
+  -moz-flex-direction: row;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  min-height: 100vh;
+}
 
 /* Main */
 #main {
@@ -1924,10 +1925,10 @@ button,
   -webkit-flex-shrink: 0;
   -ms-flex-shrink: 0;
   flex-shrink: 0;
-  -moz-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  -webkit-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  -ms-transition: margin-left 0.5s ease, box-shadow 0.5s ease;
-  transition: margin-left 0.5s ease, box-shadow 0.5s ease;
+  -moz-transition: margin-right 0.5s ease, box-shadow 0.5s ease;
+  -webkit-transition: margin-right 0.5s ease, box-shadow 0.5s ease;
+  -ms-transition: margin-right 0.5s ease, box-shadow 0.5s ease;
+  transition: margin-right 0.5s ease, box-shadow 0.5s ease;
   background-color: #f5f6f7;
   font-size: 0.9em;
   position: relative;
@@ -1935,7 +1936,7 @@ button,
   #sidebar h2 {
     font-size: 1.38889em; }
   #sidebar > .inner {
-    padding: 2.22222em 2.22222em 2.44444em 2.22222em ;
+    padding: 2.22222em 2.22222em 2.44444em 2.22222em;
     position: relative;
     width: 26em; }
     #sidebar > .inner > * {
@@ -1964,7 +1965,7 @@ button,
     border: 0;
     display: block;
     height: 7.5em;
-    left: 26em;
+    left: -6em; /* 直接固定在 Sidebar 的左側外面（寬度 6em） */
     line-height: 7.5em;
     outline: 0;
     overflow: hidden;
@@ -1974,7 +1975,7 @@ button,
     white-space: nowrap;
     top: 0;
     width: 6em;
-    z-index: 10000; }
+    z-index: 10001; }
     #sidebar .toggle:before {
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
@@ -1997,12 +1998,12 @@ button,
       top: 0;
       width: inherit; }
   #sidebar.inactive {
-    margin-left: -26em; }
+    margin-right: -26em; }
   @media screen and (max-width: 1680px) {
     #sidebar {
       width: 24em; }
       #sidebar > .inner {
-        padding: 1.66667em 1.66667em 1.33333em 1.66667em ;
+        padding: 1.66667em 1.66667em 1.33333em 1.66667em;
         width: 24em; }
         #sidebar > .inner > .alt {
           margin: -1.66667em 0 3.33333em -1.66667em;
@@ -2010,19 +2011,20 @@ button,
           width: calc(100% + 3.33333em); }
       #sidebar .toggle {
         height: 6.25em;
-        left: 24em;
+        left: -5em; /* 固定在 Sidebar 左側外面（寬度 5em） */
         line-height: 6.25em;
-        text-indent: 5em;
+        text-indent: -15em;
         width: 5em; }
         #sidebar .toggle:before {
           font-size: 1.5rem; }
       #sidebar.inactive {
-        margin-left: -24em; } }
+        margin-right: -24em; } }
   @media screen and (max-width: 1280px) {
     #sidebar {
       box-shadow: 0 0 5em 0 rgba(0, 0, 0, 0.175);
       height: 100%;
-      left: 0;
+      left: auto;
+      right: 0; /* 貼齊視窗最右側 */
       position: fixed;
       top: 0;
       z-index: 10000; }
@@ -2031,7 +2033,8 @@ button,
       #sidebar > .inner {
         -webkit-overflow-scrolling: touch;
         height: 100%;
-        left: 0;
+        left: auto;
+        right: 0;
         overflow-x: hidden;
         overflow-y: auto;
         position: absolute;
@@ -2042,20 +2045,22 @@ button,
           height: 4em;
           width: 100%; }
       #sidebar .toggle {
-        text-indent: 6em;
+        left: -6em; /* 固定在 Sidebar 左側外面（寬度 6em） */
+        text-indent: -15em;
         width: 6em; }
         #sidebar .toggle:before {
           font-size: 1.5rem;
-          margin-left: -0.4375em; }
+          margin-left: 0; }
       body.is-preload #sidebar {
         display: none; } }
   @media screen and (max-width: 736px) {
     #sidebar .toggle {
-      text-indent: 7.25em;
+      left: -7.25em; /* 固定在 Sidebar 左側外面（寬度 7.25em） */
+      text-indent: -15em;
       width: 7.25em; }
       #sidebar .toggle:before {
         color: #7f888f;
-        margin-left: -0.0625em;
+        margin-left: 0;
         margin-top: -0.25em;
         font-size: 1.1rem;
         z-index: 1; }
@@ -2064,7 +2069,8 @@ button,
         border-radius: 0.375em;
         content: '';
         height: 3.5em;
-        left: 1em;
+        left: auto;
+        right: 1em;
         position: absolute;
         top: 1em;
         width: 5em; } }
@@ -2091,6 +2097,9 @@ button,
     font-size: 1.125em; }
   #header .icons {
     text-align: right; }
+  #header .icons li a {
+  width: auto;
+  padding: 0 0.5em; }
   @media screen and (max-width: 1680px) {
     #header {
       padding-top: 5em; } }
