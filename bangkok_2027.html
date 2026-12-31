@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 曼谷 6 日行程・Bangkok Itinerary</title>
+  <title>泰想出去玩</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans TC & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="apple-touch-icon" sizes="180x180" href="bbk.png">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
-  <link rel="apple-touch-icon" sizes="180x180" href="bbk.png">
 
   <script>
     tailwind.config = {
@@ -104,9 +103,10 @@
       </div>
 
       <!-- 動態系統時間與時區標籤 -->
-      <div class="flex items-center gap-1.5 bg-white border border-slate-200/80 rounded-full px-3 py-1 shadow-sm shrink-0">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <div class="flex items-center gap-1.5 bg-white border border-slate-200/80 rounded-full px-3 py-1 shadow-sm shrink-0 whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
         <span id="system-tz-label" class="text-[11px] font-medium text-slate-500">UTC+8</span>
+        <span id="system-date" class="text-[11px] font-bold text-tealDeep tabular-nums">--/--</span>
         <span id="system-clock" class="text-xs font-bold text-tealDeep tabular-nums">--:--</span>
       </div>
     </div>
@@ -221,6 +221,30 @@
         </a>
         <button id="modal-bottom-close" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold transition text-sm">
           關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首次開啟提示 Pop-up (Onboarding Modal) -->
+  <div id="intro-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="intro-modal-title">
+    <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl animate-modal">
+      <div class="bg-tealDeep text-white px-5 py-4 flex items-center gap-2.5">
+        <span class="text-xl bg-white/15 p-1.5 rounded-xl shrink-0">💡</span>
+        <h2 id="intro-modal-title" class="text-base font-bold tracking-tight">操作小提示</h2>
+      </div>
+      <div class="p-5 space-y-4 text-slate-700">
+        <p class="text-sm leading-relaxed">
+          小提示：點選任意行程卡片（或右側的 <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-sand text-tealDeep font-bold text-xs align-middle">i</span> 圖示）即可查看詳細景點介紹、交通方式與小叮嚀；點擊地圖圖示則可直接開啟 Google Maps 導航。
+        </p>
+
+        <label class="flex items-center gap-2.5 cursor-pointer select-none text-sm text-slate-600 bg-sand/70 px-3.5 py-2.5 rounded-xl border border-slate-200/70">
+          <input id="intro-dont-show" type="checkbox" class="w-4 h-4 rounded accent-thaiOrange cursor-pointer" />
+          <span>不再顯示此提示</span>
+        </label>
+
+        <button id="intro-close-btn" class="w-full bg-thaiOrange hover:bg-[#c85510] text-white font-bold py-3 px-4 rounded-2xl shadow-md transition active:scale-[0.98] text-sm">
+          我知道了
         </button>
       </div>
     </div>
@@ -745,12 +769,19 @@
       const now = new Date();
       const { tzName, utcLabel } = getSystemTimeZoneInfo(now);
       const clockEl = document.getElementById('system-clock');
+      const dateEl = document.getElementById('system-date');
       const tzEl = document.getElementById('system-tz-label');
       const footerNote = document.getElementById('tz-footer-note');
 
-      if (clockEl) {
-        clockEl.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      if (isSimulatedMode) {
+        const [, m, d] = simDateStr.split('-').map(Number);
+        if (dateEl) dateEl.textContent = `${m}/${d}`;
+        if (clockEl) clockEl.textContent = formatMinutesToTime(simMinutes);
+      } else {
+        if (dateEl) dateEl.textContent = `${now.getMonth() + 1}/${now.getDate()}`;
+        if (clockEl) clockEl.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
       }
+
       if (tzEl) {
         tzEl.textContent = utcLabel;
         tzEl.title = tzName ? `目前系統時區：${tzName}` : `目前系統時區：${utcLabel}`;
@@ -841,7 +872,7 @@
             <article
               id="spot-row-${spot.id}"
               onclick="openModal('${spot.id}')"
-              class="cursor-pointer rounded-2xl border px-3.5 py-3 sm:px-4 sm:py-3.5 transition-all duration-300 flex items-center justify-between gap-2.5 sm:gap-3 scroll-mt-24 ${rowClass}"
+              class="cursor-pointer rounded-2xl border px-3.5 py-4 sm:px-4 sm:py-4 min-h-[84px] transition-all duration-300 flex items-center justify-between gap-2.5 sm:gap-3 scroll-mt-24 ${rowClass}"
             >
               <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 <div class="flex flex-col items-start shrink-0 min-w-[76px] sm:min-w-[84px]">
@@ -851,41 +882,41 @@
                 </div>
 
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                  <div class="flex items-center gap-1.5 mb-1 flex-wrap">
                     ${badgeHtml}
                     <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sand text-tealDeep/80 border border-slate-200/50">
                       ${spot.category}
                     </span>
                     ${tzTag}
                   </div>
-                  <h3 class="text-sm sm:text-base font-bold text-tealDeep truncate">
+                  <h3 class="text-sm sm:text-base font-bold text-tealDeep leading-snug break-words">
                     <span class="mr-1">${spot.emoji}</span>${spot.name}
                   </h3>
                 </div>
               </div>
-              <!-- 右側：景點介紹與導航按鈕 -->
-              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              <!-- 右側：純圖示景點介紹與導航按鈕 -->
+              <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
                 <button
                   onclick="openModal('${spot.id}')"
                   aria-label="景點介紹"
-                  class="px-2.5 py-2 rounded-xl bg-sand hover:bg-slate-200/80 text-tealDeep text-[11px] sm:text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap"
+                  title="景點介紹"
+                  class="w-9 h-9 rounded-full bg-sand hover:bg-slate-200/80 text-tealDeep transition flex items-center justify-center shrink-0"
                 >
-                  <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span>景點介紹</span>
+                  <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
                 </button>
                 <a
                   href="${getGoogleMapsUrl(spot.mapQuery)}"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Google Maps 導航"
-                  class="px-2.5 py-2 rounded-xl ${
+                  title="Google Maps 導航"
+                  class="w-9 h-9 rounded-full ${
                     status === 'active'
                       ? 'bg-thaiOrange hover:bg-[#c85510] text-white shadow-sm'
                       : 'bg-tealDeep hover:bg-tealMid text-white'
-                  } text-[11px] sm:text-xs font-bold transition flex items-center gap-1 whitespace-nowrap"
+                  } transition flex items-center justify-center shrink-0"
                 >
-                  <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span class="hidden sm:inline">導航</span>
+                  <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
                 </a>
               </div>
             </article>
@@ -957,8 +988,49 @@
     document.getElementById('spot-modal').addEventListener('click', (e) => {
       if (e.target.id === 'spot-modal') closeModal();
     });
+
+    // ==========================================
+    // 4-2. 首次開啟提示 Pop-up 控制
+    // ==========================================
+    const INTRO_STORAGE_KEY = 'hideBangkokIntroPopup';
+    const introModal = document.getElementById('intro-modal');
+    const introDontShow = document.getElementById('intro-dont-show');
+    const introCloseBtn = document.getElementById('intro-close-btn');
+
+    function openIntroModalIfNeeded() {
+      try {
+        if (localStorage.getItem(INTRO_STORAGE_KEY) === 'true') return;
+      } catch (e) {
+        // 忽略瀏覽器限制
+      }
+      introModal.classList.remove('hidden');
+      introModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeIntroModal() {
+      if (introDontShow && introDontShow.checked) {
+        try {
+          localStorage.setItem(INTRO_STORAGE_KEY, 'true');
+        } catch (e) {
+          // 忽略瀏覽器限制
+        }
+      }
+      introModal.classList.add('hidden');
+      introModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    introCloseBtn.addEventListener('click', closeIntroModal);
+    introModal.addEventListener('click', (e) => {
+      if (e.target.id === 'intro-modal') closeIntroModal();
+    });
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        closeModal();
+        if (!introModal.classList.contains('hidden')) closeIntroModal();
+      }
     });
 
     // ==========================================
@@ -996,6 +1068,7 @@
       simLabel.textContent = `模擬 ${shortDate} ${formatMinutesToTime(simMinutes)}`;
       simIndicator.classList.remove('hidden');
       resetBtn.classList.remove('hidden');
+      updateSystemClock();
       updateSimDateButtons();
       renderItineraryList(shouldScroll);
     }
@@ -1021,6 +1094,7 @@
       simLabel.textContent = '使用系統即時時間';
       simIndicator.classList.add('hidden');
       resetBtn.classList.add('hidden');
+      updateSystemClock();
       updateSimDateButtons();
       const now = new Date();
       timeSlider.value = Math.min(1380, Math.max(420, now.getHours() * 60 + now.getMinutes()));
@@ -1035,6 +1109,7 @@
       const now = new Date();
       timeSlider.value = Math.min(1380, Math.max(420, now.getHours() * 60 + now.getMinutes()));
       renderItineraryList(false);
+      openIntroModalIfNeeded();
 
       // 每 15 秒更新系統時間與行程狀態（非模擬模式下）
       setInterval(() => {
