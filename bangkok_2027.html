@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 曼谷 6 日行程・Bangkok Itinerary</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: '#F8F6F1',
+            tealDeep: '#0F4C5C',
+            tealMid: '#1B6B7E',
+            thaiOrange: '#E36414',
+            thaiGold: '#F4A261',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(15, 76, 92, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F6F1;
+      color: #1E293B;
+      background-image: radial-gradient(circle at 10% 10%, rgba(244, 162, 97, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 20%, rgba(15, 76, 92, 0.06) 0%, transparent 45%);
+    }
+
+    input[type="range"].time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #0F4C5C 0%, #E36414 50%, #F4A261 100%);
+      outline: none;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #E36414;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 12px 30px -10px rgba(227, 100, 20, 0.28), 0 0 0 2px #E36414; }
+      50% { box-shadow: 0 14px 36px -8px rgba(227, 100, 20, 0.45), 0 0 0 3px #F4A261; }
+    }
+    .card-active {
+      animation: pulseBorder 2.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-20">
+
+  <!-- 極簡固定頂部列：標題 + 系統即時時間與自動偵測時區 -->
+  <header class="sticky top-0 z-30 bg-sand/90 backdrop-blur-md border-b border-slate-200/70">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-lg shrink-0">🇹🇭</span>
+        <h1 class="text-base sm:text-lg font-extrabold text-tealDeep tracking-tight truncate">
+          曼谷 6 日行程
+        </h1>
+        <span id="sim-indicator" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-thaiOrange text-white shrink-0">
+          模擬中
+        </span>
+      </div>
+
+      <!-- 動態系統時間與時區標籤 -->
+      <div class="flex items-center gap-1.5 bg-white border border-slate-200/80 rounded-full px-3 py-1 shadow-sm shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="system-tz-label" class="text-[11px] font-medium text-slate-500">UTC+8</span>
+        <span id="system-clock" class="text-xs font-bold text-tealDeep tabular-nums">--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區：分天條列式行程 -->
+  <main class="max-w-3xl mx-auto px-4 pt-5 pb-10">
+    <div id="itinerary-list" class="space-y-6">
+      <!-- 由 JS 動態產生 -->
+    </div>
+
+    <!-- 底部預設收合的模擬時間測試面板 -->
+    <footer class="mt-12 pt-5 border-t border-slate-200/70 text-center">
+      <p id="tz-footer-note" class="text-[11px] text-slate-400 mb-2 leading-relaxed">
+        自動依您的裝置系統時間與時區判斷行程狀態 • 點擊任一列可查看詳情與導航
+      </p>
+      <button
+        id="toggle-sim-btn"
+        class="text-[11px] text-slate-400 hover:text-tealDeep underline underline-offset-4 transition"
+      >
+        模擬時間測試
+      </button>
+
+      <div id="sim-panel" class="hidden mt-4 max-w-md mx-auto bg-white border border-slate-200 rounded-2xl p-4 shadow-soft text-left">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold text-tealDeep">測試用日期與時間</span>
+          <div class="flex items-center gap-2">
+            <span id="simulated-time-label" class="text-xs font-bold text-thaiOrange tabular-nums">使用系統即時時間</span>
+            <button id="reset-time-btn" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              恢復現在
+            </button>
+          </div>
+        </div>
+
+        <!-- 選擇模擬日期 -->
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button data-date="2027-01-06" class="sim-date-btn text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sand hover:bg-tealDeep hover:text-white text-tealDeep transition">1/6</button>
+          <button data-date="2027-01-07" class="sim-date-btn text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sand hover:bg-tealDeep hover:text-white text-tealDeep transition">1/7</button>
+          <button data-date="2027-01-08" class="sim-date-btn text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sand hover:bg-tealDeep hover:text-white text-tealDeep transition">1/8</button>
+          <button data-date="2027-01-09" class="sim-date-btn text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sand hover:bg-tealDeep hover:text-white text-tealDeep transition">1/9</button>
+          <button data-date="2027-01-10" class="sim-date-btn text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sand hover:bg-tealDeep hover:text-white text-tealDeep transition">1/10</button>
+          <button data-date="2027-01-11" class="sim-date-btn text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sand hover:bg-tealDeep hover:text-white text-tealDeep transition">1/11</button>
+        </div>
+
+        <input id="time-slider" type="range" min="420" max="1380" step="5" value="660" class="w-full time-slider mb-3" />
+
+        <div class="flex flex-wrap gap-1.5">
+          <button data-date="2027-01-06" data-time="1185" class="quick-time-btn text-[11px] font-medium px-2.5 py-1 rounded-full bg-sand hover:bg-thaiOrange hover:text-white text-tealDeep transition">1/6 19:45 ICONSIAM</button>
+          <button data-date="2027-01-10" data-time="670" class="quick-time-btn text-[11px] font-medium px-2.5 py-1 rounded-full bg-sand hover:bg-thaiOrange hover:text-white text-tealDeep transition">1/10 11:10 美功火車</button>
+          <button data-date="2027-01-10" data-time="900" class="quick-time-btn text-[11px] font-medium px-2.5 py-1 rounded-full bg-sand hover:bg-thaiOrange hover:text-white text-tealDeep transition">1/10 15:00 小馬爾地夫</button>
+          <button data-date="2027-01-11" data-time="600" class="quick-time-btn text-[11px] font-medium px-2.5 py-1 rounded-full bg-sand hover:bg-thaiOrange hover:text-white text-tealDeep transition">1/11 10:00 機場</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 景點詳情 Pop-up (Modal) -->
+  <div id="spot-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl animate-modal max-h-[90vh] flex flex-col">
+      <!-- Modal 頂部視覺 -->
+      <div class="bg-tealDeep text-white p-5 sm:p-6 relative shrink-0">
+        <button id="modal-close-btn" aria-label="關閉視窗" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-start gap-3 pr-8">
+          <span id="modal-emoji" class="text-3xl bg-white/15 p-2 rounded-2xl shrink-0"></span>
+          <div class="min-w-0">
+            <div id="modal-time-badge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-thaiGold bg-black/20 px-2.5 py-1 rounded-full mb-1.5"></div>
+            <h2 id="modal-title" class="text-lg sm:text-xl font-bold leading-snug"></h2>
+            <p id="modal-en-title" class="text-xs text-white/75 mt-0.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal 內容 -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-slate-700">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-tealDeep mb-1.5 flex items-center gap-1.5">
+            <i data-lucide="info" class="w-4 h-4 text-thaiOrange"></i> 景點介紹
+          </h3>
+          <p id="modal-description" class="text-sm leading-relaxed"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-sand rounded-2xl p-3.5 border border-slate-200/70">
+            <h4 class="text-xs font-bold text-tealDeep mb-1 flex items-center gap-1.5">
+              <i data-lucide="train-front" class="w-4 h-4 text-thaiOrange"></i> 交通方式
+            </h4>
+            <p id="modal-transport" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+          <div class="bg-amber-50/80 rounded-2xl p-3.5 border border-amber-200/70">
+            <h4 class="text-xs font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-thaiOrange"></i> 注意事項
+            </h4>
+            <p id="modal-tips" class="text-xs text-amber-900/80 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-tealDeep mb-2 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-thaiOrange"></i> 必看亮點 / 推薦必吃
+          </h3>
+          <ul id="modal-highlights" class="space-y-1.5 text-sm"></ul>
+        </div>
+      </div>
+
+      <!-- Modal 底部按鈕 -->
+      <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex items-center gap-3 shrink-0">
+        <a id="modal-map-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 bg-thaiOrange hover:bg-[#c85510] text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98] text-sm">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          在 Google Maps 中開啟
+        </a>
+        <button id="modal-bottom-close" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold transition text-sm">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 行程資料（2027/1/6 – 2027/1/11，6 天 5 夜）
+    // ==========================================
+    const itineraryData = [
+      {
+        day: 1,
+        date: '2027-01-06',
+        shortTitle: 'Day 1',
+        dateLabel: '1/6 (三)',
+        icon: '✈️',
+        theme: '抵達曼谷・昭披耶河畔',
+        subtitle: '高鐵 → TG633 抵達曼谷 → 入住河畔飯店 → ICONSIAM',
+        spots: [
+          {
+            id: 'd1-hsr',
+            start: '08:48',
+            end: '10:15',
+            tzNote: '台灣時間',
+            category: '交通',
+            emoji: '🚄',
+            name: '高鐵 0616（台南 → 桃園）',
+            enName: 'THSR Train 0616 (Tainan → Taoyuan)',
+            description: '搭乘台灣高鐵 0616 次由台南出發前往桃園高鐵站，抵達後轉乘桃園機場捷運直達航廈。',
+            transport: '高鐵台南站上車，桃園站下車後依指標轉乘機場捷運（A18 → A12/A13）。',
+            tips: '出發前先確認護照、泰簽/免簽規定、網卡與 eSIM 是否準備就緒。',
+            highlights: ['建議提早 20 分鐘抵達台南高鐵站', '機場捷運直達車約 15–20 分鐘抵達航廈'],
+            mapQuery: '高鐵台南站'
+          },
+          {
+            id: 'd1-tpe',
+            start: '11:00',
+            end: '13:55',
+            tzNote: '台灣時間',
+            category: '機場',
+            emoji: '🛫',
+            name: '桃園機場 check in・午餐',
+            enName: 'Taoyuan International Airport (TPE)',
+            description: '辦理泰國航空 TG633 報到托運手續，完成後在機場美食街享用午餐並通關候機。',
+            transport: '桃園機場捷運直達航廈報到大廳。',
+            tips: '國際線建議提前 2.5～3 小時報到；行動電源請務必隨身攜帶勿托運。',
+            highlights: ['確認 TG633 登機門資訊', '登機前可先補充水分或購買隨身零食'],
+            mapQuery: 'Taiwan Taoyuan International Airport'
+          },
+          {
+            id: 'd1-tg633',
+            start: '13:55',
+            end: '16:50',
+            tzNote: '跨時區',
+            category: '航班',
+            emoji: '✈️',
+            name: '泰國航空 TG633（桃園 → 曼谷 BKK）',
+            enName: 'Thai Airways TG633 (TPE → BKK)',
+            description: '搭乘泰國航空直飛曼谷素萬那普機場（Suvarnabhumi Airport），飛行時間約 3 小時 55 分鐘。',
+            transport: '泰國國際航空直飛航班（機上含餐）。',
+            tips: '泰國當地時間比台灣慢 1 小時（UTC+7），抵達後手機會自動切換時區，本網站也會跟著自動切換。',
+            highlights: ['可提前在泰航官網線上預選座位', '下機後依指標前往 Immigration 辦理入境'],
+            mapQuery: 'Suvarnabhumi Airport Bangkok'
+          },
+          {
+            id: 'd1-transfer',
+            start: '16:50',
+            end: '19:00',
+            category: '交通',
+            emoji: '🚐',
+            name: '素萬那普機場入境・包車前往飯店',
+            enName: 'BKK Airport Arrival & Private Transfer',
+            description: '領取行李並入境泰國，於指定會合點與包車司機碰面，直接前往昭披耶河畔飯店。',
+            transport: '事先預約機場接機包車直達市區。',
+            tips: '下班尖峰時段（17:00–19:00）曼谷市區容易塞車，車程預估 50–90 分鐘。',
+            highlights: ['機場可先換少量泰銖應急（匯率普通）', '確認司機舉牌集合門號'],
+            mapQuery: 'The Quarter Chao Phraya by UHG'
+          },
+          {
+            id: 'd1-hotel',
+            start: '19:00',
+            end: '19:30',
+            category: '住宿',
+            emoji: '🏨',
+            name: 'The Quarter Chao Phraya by UHG 入住',
+            enName: 'The Quarter Chao Phraya by UHG',
+            description: '位於昭披耶河畔且鄰近 ICONSIAM 的高評價飯店，辦理 Check-in 放妥行李後即可輕鬆步行逛街。',
+            transport: '包車直達飯店大廳。',
+            tips: '辦理入住時通常需提供護照與押金（刷卡或現金）。',
+            highlights: ['飯店鄰近 Khlong San 站與 ICONSIAM', '無邊際泳池白天風景很棒'],
+            mapQuery: 'The Quarter Chao Phraya by UHG'
+          },
+          {
+            id: 'd1-iconsiam',
+            start: '19:30',
+            end: '22:00',
+            category: '逛街・美食',
+            emoji: '🛍️',
+            name: 'ICONSIAM（換錢・晚餐・逛百貨）',
+            enName: 'ICONSIAM',
+            description: '曼谷指標性河岸百貨，G 樓室內水上市場 SookSiam 匯集全泰小吃，還有匯率不錯的換匯處與戶外河畔水舞秀。',
+            transport: '從飯店步行或搭乘接駁車／計程車短程即可抵達。',
+            tips: '換匯建議攜帶護照與大面額台幣（1000元）或美金，匯率較佳。',
+            highlights: ['SookSiam 室內水上市場吃晚餐', '河畔噴泉水舞秀', '頂樓觀景台遠眺昭披耶河夜景'],
+            mapQuery: 'ICONSIAM Bangkok'
+          }
+        ]
+      },
+      {
+        day: 2,
+        date: '2027-01-07',
+        shortTitle: 'Day 2',
+        dateLabel: '1/7 (四)',
+        icon: '🌆',
+        theme: '老城文青・高空夜景・夜市',
+        subtitle: '嵩越路・唐人街 → King Power Mahanakhon → 喬德夜市',
+        spots: [
+          {
+            id: 'd2-songwat',
+            start: '10:30',
+            end: '14:30',
+            category: '散步・午餐',
+            emoji: '🏮',
+            name: '嵩越路 Song Wat & 唐人街耀華力路',
+            enName: 'Song Wat Road & Yaowarat (Chinatown)',
+            description: '上午散步曼谷最紅的文青老街「嵩越路」，探訪老宅咖啡廳與設計選物店，接著步行至唐人街享用午餐。',
+            transport: '從飯店叫車 Grab / Bolt 或搭船前往 Ratchawong 碼頭步行即達。',
+            tips: '老街較曬建議準備防曬、太陽眼鏡與水；許多人氣咖啡廳與小吃只收現金。',
+            highlights: ['嵩越路經典紅磚老宅與壁畫打卡', '唐人街米其林必比登小吃、烤麵包與燕窩'],
+            mapQuery: 'Song Wat Road Bangkok'
+          },
+          {
+            id: 'd2-mahanakhon',
+            start: '16:00',
+            end: '18:30',
+            category: '夜景',
+            emoji: '🏙️',
+            name: 'King Power Mahanakhon 觀景台',
+            enName: 'Mahanakhon SkyWalk',
+            description: '登上曼谷最高的 314 公尺像素大樓，挑戰 78 樓全透明玻璃天空步道，一次收穫夕陽與百萬夜景。',
+            transport: 'BTS Chong Nonsi 站 3 號出口直達，或直接叫車前往。',
+            tips: '建議提前線上購票（Sunset 時段最熱門）；走玻璃步道須穿鞋套且手機不可直接拿在手上拍照。',
+            highlights: ['360 度無遮蔽曼谷市景', '玻璃天空步道高空打卡', '頂樓酒吧小酌看夕陽'],
+            mapQuery: 'King Power Mahanakhon Bangkok'
+          },
+          {
+            id: 'd2-joddfairs',
+            start: '19:00',
+            end: '22:00',
+            category: '夜市・晚餐',
+            emoji: '🌶️',
+            name: '喬德夜市 Jodd Fairs（晚餐）',
+            enName: 'Jodd Fairs Night Market',
+            description: '年輕人最愛的高人氣觀光夜市，美食、飲料、服飾與伴手禮攤位齊全，氣氛熱鬧好逛。',
+            transport: '從 Mahanakhon 叫車或搭乘 MRT 至 Phra Ram 9 站。',
+            tips: '人潮較多，建議將包包背在胸前並自備少量現金；火山排骨辣度高可斟酌。',
+            highlights: ['招牌火山排骨（Leng Zabb）', '手搖水果冰沙與泰奶', '各種泰式串燒與甜點'],
+            mapQuery: 'Jodd Fairs Bangkok'
+          }
+        ]
+      },
+      {
+        day: 3,
+        date: '2027-01-08',
+        shortTitle: 'Day 3',
+        dateLabel: '1/8 (五)',
+        icon: '💆',
+        theme: '逛街・精油 SPA・海鮮吃到飽',
+        subtitle: 'Terminal 21 Asok → 精油按摩 → Mungkorn Seafood',
+        spots: [
+          {
+            id: 'd3-t21',
+            start: '11:30',
+            end: '14:00',
+            category: '逛街・午餐',
+            emoji: '🏬',
+            name: 'Terminal 21 Asok（午餐・逛街）',
+            enName: 'Terminal 21 Asok',
+            description: '以航廈環遊世界為主題的經典百貨，每層樓代表不同國家城市，5 樓 Pier 21 美食街更是曼谷公認 CP 值最高。',
+            transport: 'BTS Asok 站 / MRT Sukhumvit 站共構直達。',
+            tips: 'Pier 21 需先在櫃台儲值卡片再點餐，未用完的餘額可當天退回現金。',
+            highlights: ['必逛巴黎、東京、倫敦、舊金山主題樓層', 'Pier 21 平價道地泰式料理', '手標茶 ChaTraMue 與伴手禮採買'],
+            mapQuery: 'Terminal 21 Asok Bangkok'
+          },
+          {
+            id: 'd3-spa',
+            start: '14:30',
+            end: '16:30',
+            category: '按摩放鬆',
+            emoji: '💆',
+            name: '精油按摩 SPA',
+            enName: 'Aromatherapy Oil Massage',
+            description: '午後安排一場 90–120 分鐘的芳香精油按摩，舒緩連日走行程的雙腿與肩頸疲勞。',
+            transport: 'Asok 周邊有多家名店（如 Let\'s Relax、Health Land 等），步行可達。',
+            tips: '建議提前線上預約時段；按摩後通常會給按摩師 100–200 泰銖小費（依服務滿意度）。',
+            highlights: ['挑選喜歡的精油香氣', '按完享用熱茶與芒果糯米飯'],
+            mapQuery: 'Let\'s Relax Spa Terminal 21 Asok'
+          },
+          {
+            id: 'd3-mungkorn',
+            start: '17:30',
+            end: '20:30',
+            category: '晚餐・吃到飽',
+            emoji: '🦐',
+            name: 'Mungkorn Seafood（烤蝦吃到飽）',
+            enName: 'Mungkorn Seafood Buffet & Fish Market',
+            description: '超人氣泰國活蝦與海鮮燒烤吃到飽，現撈大頭蝦、藍蟹、蛤蜊、生蠔通通無限量供應，還有泰式海鮮酸辣醬。',
+            transport: '建議直接用 Grab / Bolt 叫車前往，用餐時間較長建議早點入場。',
+            tips: '現場烤爐溫度較高，建議穿輕鬆透氣、不怕炭火味的衣服；避免浪費食材以免加收費用。',
+            highlights: ['現撈活跳跳泰國大頭蝦', '多款螃蟹、貝類與海鮮現烤', '泰式沾醬靈魂搭配'],
+            mapQuery: 'Mungkorn Seafood Buffet & Fish Market Bangkok'
+          }
+        ]
+      },
+      {
+        day: 4,
+        date: '2027-01-09',
+        shortTitle: 'Day 4',
+        dateLabel: '1/9 (六)',
+        icon: '🛍️',
+        theme: '換飯店・洽圖洽・市中心',
+        subtitle: 'Ad Lib Bangkok → 洽圖洽週末市集 → 四面佛商圈 → Savoey',
+        spots: [
+          {
+            id: 'd4-adlib',
+            start: '10:00',
+            end: '11:00',
+            category: '住宿',
+            emoji: '🏨',
+            name: '換飯店：Ad Lib Bangkok',
+            enName: 'Ad Lib Bangkok',
+            description: '退房後移動至市中心隱密綠意風格的精品飯店 Ad Lib Bangkok，寄放行李（或視房況提前入住）。',
+            transport: '建議直接叫車攜帶行李移動至 Sukhumvit Soi 1。',
+            tips: '退房前再檢查一次保險箱、充電頭與浴室物品，避免遺漏。',
+            highlights: ['都市綠洲般的庭院與泳池設計', '交通便利，往返市中心商圈很近'],
+            mapQuery: 'Ad Lib Bangkok'
+          },
+          {
+            id: 'd4-chatuchak',
+            start: '11:30',
+            end: '15:30',
+            category: '市集',
+            emoji: '🛒',
+            name: '洽圖洽週末市集',
+            enName: 'Chatuchak Weekend Market',
+            description: '世界最大週末市集之一，超過一萬五千個攤位，服飾、香氛、手工藝品、藤編包與泰式街邊小吃應有盡有。',
+            transport: 'BTS Mo Chit 站或 MRT Chatuchak Park / Kamphaeng Phet 站出站即達。',
+            tips: '市集極大且悶熱，建議穿好走的鞋、多補水並自備購物袋；可適度禮貌殺價。',
+            highlights: ['招牌椰子冰淇淋', '泰國設計師服飾與香氛伴手禮', '看到喜歡的東西建議當下買，不然很難找回原攤'],
+            mapQuery: 'Chatuchak Weekend Market Bangkok'
+          },
+          {
+            id: 'd4-erawan',
+            start: '16:30',
+            end: '18:30',
+            category: '景點・商圈',
+            emoji: '🙏',
+            name: '四面佛商圈（CentralWorld）',
+            enName: 'Erawan Shrine & CentralWorld',
+            description: '前往香火鼎盛的曼谷四面佛參拜祈福，接著逛周邊的 CentralWorld、Gaysorn Village 或 Big C 採買伴手禮。',
+            transport: 'BTS Chit Lom 站或 Siam 站走天橋連通道即可輕鬆步行。',
+            tips: '參拜四面佛時，順時針參拜四面（事業、感情、財富、健康），許願記得說明還願方式。',
+            highlights: ['四面佛祈福', 'CentralWorld 大型商場吹冷氣逛街', 'Big C 超市一次買齊零食伴手禮'],
+            mapQuery: 'Erawan Shrine Bangkok'
+          },
+          {
+            id: 'd4-savoey',
+            start: '19:00',
+            end: '21:00',
+            category: '晚餐',
+            emoji: '🦀',
+            name: 'Savoey @ The Mercury Ville at Chidlom',
+            enName: 'Savoey Restaurant (Chidlom)',
+            description: '曼谷經典老字號海鮮泰式餐廳，環境舒適明亮、冷氣涼爽，非常適合家庭或朋友聚餐。',
+            transport: '位於 BTS Chit Lom 站 4 號出口直結的 Mercury Ville 2 樓。',
+            tips: '晚餐尖峰時段建議提早候位或先線上訂位。',
+            highlights: ['招牌咖哩炒蟹', '金錢蝦餅與檸檬魚', '泰式冬蔭功湯與芒果糯米飯'],
+            mapQuery: 'Savoey The Mercury Ville at Chidlom'
+          }
+        ]
+      },
+      {
+        day: 5,
+        date: '2027-01-10',
+        shortTitle: 'Day 5',
+        dateLabel: '1/10 (日)',
+        icon: '🚂',
+        theme: '包車一日遊・美功・水上市場',
+        subtitle: '丹嫩莎朵 → 美功 11:10 火車 → 安帕瓦 → 小馬爾地夫 → 吞武里 → 朱拉隆功夜市',
+        spots: [
+          {
+            id: 'd5-depart',
+            start: '07:30',
+            end: '09:00',
+            category: '包車',
+            emoji: '🚐',
+            name: '包車出發 → 丹嫩莎朵水上市場',
+            enName: 'Private Charter to Damnoen Saduak',
+            description: '清晨由飯店出發前往曼谷近郊，趁中午前最熱鬧、天氣還沒太炎熱時抵達丹嫩莎朵。',
+            transport: '全天包車接送，車程約 1.5 小時。',
+            tips: '車上可先吃簡單早餐補眠，隨身帶好太陽眼鏡、防曬與小額泰銖零錢。',
+            highlights: ['避開塞車與中午酷熱', '上車即休息超省力'],
+            mapQuery: 'Damnoen Saduak Floating Market'
+          },
+          {
+            id: 'd5-damnoen',
+            start: '09:00',
+            end: '10:30',
+            category: '景點',
+            emoji: '🛶',
+            name: '丹嫩莎朵水上市場',
+            enName: 'Damnoen Saduak Floating Market',
+            description: '泰國最具代表性的水上市場，中午前船隻穿梭最為熱鬧，體驗坐在手搖船上直接向船家購買水果與小吃。',
+            transport: '包車抵達碼頭後轉乘手搖船。',
+            tips: '購買紀念品或水果前先確認價格並適度殺價；上船與拍照留意平衡。',
+            highlights: ['經典手搖船水上穿梭體驗', '現剖椰子水與船上芒果糯米飯', '船麵與熱帶水果'],
+            mapQuery: 'Damnoen Saduak Floating Market'
+          },
+          {
+            id: 'd5-maeklong',
+            start: '10:50',
+            end: '11:45',
+            category: '必看奇景',
+            emoji: '🚂',
+            name: '美功鐵路市集（卡位 11:10 進站 / 11:30 出站）',
+            enName: 'Maeklong Railway Market',
+            description: '世界奇觀級的鐵道市場！火車鳴笛靠近時，攤販在數秒內神速收起遮陽棚與貨物，火車貼身通過後瞬間恢復營業。',
+            transport: '包車從丹嫩莎朵出發約 20–25 分鐘。',
+            tips: '火車進站時刻：08:30、11:10、14:30、17:40；出站時刻：06:20、09:00、11:30、15:30。請務必站在紅線外側注意安全！',
+            highlights: ['11:10 進站 & 11:30 出站雙重震撼體驗', '與彩繪火車超近距離合影', '品嚐市場內泰式紅茶與新鮮水果'],
+            mapQuery: 'Maeklong Railway Market'
+          },
+          {
+            id: 'd5-amphawa',
+            start: '12:00',
+            end: '13:30',
+            category: '河畔午餐',
+            emoji: '🍜',
+            name: '安帕瓦水上市場',
+            enName: 'Amphawa Floating Market',
+            description: '相較於丹嫩莎朵更在地悠閒的河畔市場，兩岸木造老屋林立，有很多特色咖啡館、河畔小吃與文創小物。',
+            transport: '包車從美功鐵道市集出發約 15–20 分鐘。',
+            tips: '只有週五至週日營業（行程 1/10 為週日，剛好有開！）。',
+            highlights: ['河畔木屋散步吃午餐', '烤海鮮與泰式甜點', '復古泰式老街拍照'],
+            mapQuery: 'Amphawa Floating Market'
+          },
+          {
+            id: 'd5-bubble',
+            start: '14:00',
+            end: '15:30',
+            category: '網美咖啡廳',
+            emoji: '🏝️',
+            name: '小馬爾地夫 Bubble in the Forest',
+            enName: 'Bubble in the Forest Cafe',
+            description: '爆紅的泰國水上漂浮咖啡廳，Tiffany 藍水池搭配茅草涼亭與水上棧道，彷彿一秒飛到馬爾地夫度假。',
+            transport: '包車前往佛統府（Nakhon Pathom），車程約 45–60 分鐘。',
+            tips: '人氣極高，建議提前預約或到場抽號碼牌；天氣晴朗時拍照最夢幻。',
+            highlights: ['水上發呆亭與泡泡座椅打卡', '泰式創意特調飲品與甜點', '度假風穿搭超好拍'],
+            mapQuery: 'Bubble in the Forest Cafe'
+          },
+          {
+            id: 'd5-thonburi',
+            start: '16:00',
+            end: '17:30',
+            category: '海鮮市集',
+            emoji: '🦞',
+            name: '吞武里海鮮市場',
+            enName: 'Thonburi Market Place',
+            description: '曼谷近郊超大型現代化海鮮市場，環境乾淨寬敞，現點現烤的大頭蝦、牡蠣與生魚片選擇多到眼花撩亂。',
+            transport: '包車返回曼谷市區途中順路停靠。',
+            tips: '內用座位區非常大，建議分工佔位與點餐；也可順便留一點胃給晚上的朱拉隆功夜市。',
+            highlights: ['比手掌還大的現烤泰國蝦', '新鮮生魚片與海鮮拼盤', '泰式小吃與伴手禮區'],
+            mapQuery: 'Thonburi Market Place Bangkok'
+          },
+          {
+            id: 'd5-chula',
+            start: '18:30',
+            end: '21:00',
+            category: '夜市・美食',
+            emoji: '🍲',
+            name: '朱拉隆功大學夜市（Banthat Thong）',
+            enName: 'Banthat Thong Road Night Market',
+            description: '曼谷當地年輕人與吃貨必衝的美食一級戰區，整條街聚集超多米其林必比登推薦店與排隊甜點。',
+            transport: '包車直接送到朱拉隆功大學周邊或 BTS National Stadium 站附近。',
+            tips: '晚間人潮非常多，熱門店（如 Jeh O Chula 媽媽麵）常需排隊，建議穿輕便好走的鞋。',
+            highlights: ['Jeh O Chula 浮誇媽媽麵', '牛奶小子（Nueng Nom Nua）吐司與鮮奶', '各式炭烤、粿條與水果冰品'],
+            mapQuery: 'Banthat Thong Road Bangkok'
+          }
+        ]
+      },
+      {
+        day: 6,
+        date: '2027-01-11',
+        shortTitle: 'Day 6',
+        dateLabel: '1/11 (一)',
+        icon: '🧳',
+        theme: '返程回台灣',
+        subtitle: '退房 → 素萬那普機場 → 泰國航空 TG634 返台',
+        spots: [
+          {
+            id: 'd6-checkout',
+            start: '08:00',
+            end: '09:00',
+            category: '住宿',
+            emoji: '🥐',
+            name: 'Ad Lib Bangkok 早餐・整理退房',
+            enName: 'Check-out at Ad Lib Bangkok',
+            description: '享用飯店早餐、最後打包整理行李，確認護照、退稅單與隨身貴重物品都在包包裡。',
+            transport: '飯店內。',
+            tips: '若有辦理退稅（VAT Refund），請將需查驗的商品放在方便拿取的地方。',
+            highlights: ['最後檢查房間與充電線', '確認行李重量不超重'],
+            mapQuery: 'Ad Lib Bangkok'
+          },
+          {
+            id: 'd6-to-bkk',
+            start: '09:15',
+            end: '10:15',
+            category: '交通',
+            emoji: '🚕',
+            name: '前往素萬那普機場（BKK）',
+            enName: 'Transfer to Suvarnabhumi Airport',
+            description: '搭乘包車或計程車前往素萬那普國際機場，預留充足時間辦理登機、海關與退稅手續。',
+            transport: '包車或 Grab / 計程車直達機場出境層（4 樓）。',
+            tips: '週一上午市區車流較多，建議準時出發不要拖太晚。',
+            highlights: ['提前確認報到櫃台區域', '如有退稅先至 VAT Refund 蓋章'],
+            mapQuery: 'Suvarnabhumi Airport Departure'
+          },
+          {
+            id: 'd6-dutyfree',
+            start: '10:15',
+            end: '12:40',
+            category: '機場',
+            emoji: '🛒',
+            name: '辦理登機・免稅店最後採買',
+            enName: 'BKK Check-in & Duty Free',
+            description: '完成行李托運、安檢與出境查驗後，把握最後時間在機場免稅店補齊伴手禮或使用貴賓室休息。',
+            transport: '機場出境大廳內步行。',
+            tips: '泰國航空 TG634 登機門通常於起飛前 40 分鐘開始登機，請留意看板資訊。',
+            highlights: ['領取 VAT Refund 退稅現金', '把身上剩餘零散泰銖花完'],
+            mapQuery: 'Suvarnabhumi Airport Bangkok'
+          },
+          {
+            id: 'd6-tg634',
+            start: '12:40',
+            end: '17:20',
+            tzNote: '跨時區',
+            category: '航班',
+            emoji: '✈️',
+            name: '泰國航空 TG634（曼谷 → 台灣）',
+            enName: 'Thai Airways TG634 (BKK → TPE)',
+            description: '搭乘泰國航空 TG634 平安返台，預計台灣時間 17:20 抵達桃園國際機場，結束精彩的 6 天 5 夜曼谷之旅！',
+            transport: '泰國國際航空直飛航班。',
+            tips: '抵達台灣後手機會自動切回 UTC+8，帶著滿滿回憶回家吧！',
+            highlights: ['飛行約 3 小時 40 分鐘', '機上休息整理這趟旅程的照片'],
+            mapQuery: 'Taiwan Taoyuan International Airport'
+          }
+        ]
+      }
+    ];
+
+    const allSpots = itineraryData.flatMap(d =>
+      d.spots.map(s => ({ ...s, day: d.day, date: d.date, dateLabel: d.dateLabel, dayShort: d.shortTitle }))
+    );
+
+    // ==========================================
+    // 2. 系統時間與自動時區偵測邏輯
+    // ==========================================
+    let isSimulatedMode = false;
+    let simDateStr = '2027-01-10';
+    let simMinutes = 670; // 11:10
+    let currentSpotForModal = null;
+
+    // 取得目前裝置時區名稱與 UTC 偏移字串（例如 "UTC+8" / "UTC+7"）
+    function getSystemTimeZoneInfo(dateObj = new Date()) {
+      const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      const offsetMinutes = -dateObj.getTimezoneOffset();
+      const sign = offsetMinutes >= 0 ? '+' : '-';
+      const absMin = Math.abs(offsetMinutes);
+      const hours = Math.floor(absMin / 60);
+      const mins = absMin % 60;
+      const utcLabel = mins === 0 ? `UTC${sign}${hours}` : `UTC${sign}${hours}:${String(mins).padStart(2, '0')}`;
+      return { tzName, utcLabel };
+    }
+
+    function pad2(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function formatDateYMD(dateObj) {
+      return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+    }
+
+    function parseTimeToMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function formatMinutesToTime(totalMinutes) {
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      return `${pad2(h)}:${pad2(m)}`;
+    }
+
+    function getGoogleMapsUrl(query) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    // 取得用於比對行程的「目前日期字串」與「目前分鐘數」
+    function getEffectiveDateTime() {
+      if (isSimulatedMode) {
+        return { dateStr: simDateStr, minutes: simMinutes };
+      }
+      const now = new Date();
+      return {
+        dateStr: formatDateYMD(now),
+        minutes: now.getHours() * 60 + now.getMinutes()
+      };
+    }
+
+    // 更新頂部時鐘與自動偵測到的時區標籤
+    function updateSystemClock() {
+      const now = new Date();
+      const { tzName, utcLabel } = getSystemTimeZoneInfo(now);
+      const clockEl = document.getElementById('system-clock');
+      const tzEl = document.getElementById('system-tz-label');
+      const footerNote = document.getElementById('tz-footer-note');
+
+      if (clockEl) {
+        clockEl.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      }
+      if (tzEl) {
+        tzEl.textContent = utcLabel;
+        tzEl.title = tzName ? `目前系統時區：${tzName}` : `目前系統時區：${utcLabel}`;
+      }
+      if (footerNote) {
+        const displayTz = tzName ? `${tzName} (${utcLabel})` : utcLabel;
+        footerNote.textContent = `自動依系統時間與時區 ${displayTz} 判斷行程狀態 • 點擊任一列可查看詳情與導航`;
+      }
+    }
+
+    // ==========================================
+    // 3. 渲染分天條列式行程（不混在一起）
+    // ==========================================
+    function renderItineraryList(shouldScroll = false) {
+      const list = document.getElementById('itinerary-list');
+      const { dateStr: effDate, minutes: effMin } = getEffectiveDateTime();
+
+      let firstTargetId = null;
+      const htmlParts = [];
+
+      for (const dayObj of itineraryData) {
+        const isToday = dayObj.date === effDate;
+
+        htmlParts.push(`
+          <section>
+            <div class="flex items-center justify-between gap-2 px-1 pt-1 pb-2 mb-2.5 border-b ${isToday ? 'border-thaiOrange/50' : 'border-slate-200/80'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg shrink-0">${dayObj.icon}</span>
+                <div class="min-w-0">
+                  <h2 class="text-sm sm:text-base font-extrabold text-tealDeep flex items-center gap-1.5 flex-wrap">
+                    <span>${dayObj.shortTitle}</span>
+                    <span class="text-xs font-bold ${isToday ? 'text-white bg-thaiOrange px-1.5 py-0.5 rounded-md' : 'text-slate-500'}">${dayObj.dateLabel}</span>
+                    <span class="text-xs font-semibold text-thaiOrange">${dayObj.theme}</span>
+                  </h2>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${dayObj.subtitle}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-tealDeep/10 text-tealDeep shrink-0">
+                ${dayObj.spots.length} 站
+              </span>
+            </div>
+            <div class="space-y-2.5">
+        `);
+
+        for (const spot of dayObj.spots) {
+          const startMin = parseTimeToMinutes(spot.start);
+          const endMin = parseTimeToMinutes(spot.end);
+
+          // 依照日期與系統時間判斷狀態
+          let status = 'upcoming';
+          if (dayObj.date < effDate) {
+            status = 'past';
+          } else if (dayObj.date > effDate) {
+            status = 'upcoming';
+          } else {
+            if (effMin >= endMin) status = 'past';
+            else if (effMin >= startMin && effMin < endMin) status = 'active';
+          }
+
+          if (!firstTargetId && status !== 'past') {
+            firstTargetId = `spot-row-${spot.id}`;
+          }
+
+          let rowClass = 'bg-white border-slate-200/80 hover:border-tealDeep/40 shadow-sm';
+          let badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">稍後</span>`;
+          let timeClass = 'text-tealDeep bg-tealDeep/10';
+
+          if (status === 'past') {
+            rowClass = 'bg-white/60 border-slate-200/60 opacity-45 grayscale-[35%] hover:opacity-85 hover:grayscale-0';
+            badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-500">已結束</span>`;
+            timeClass = 'text-slate-500 bg-slate-200/80';
+          } else if (status === 'active') {
+            rowClass = 'bg-white border-thaiOrange card-active relative z-10';
+            badgeHtml = `
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-thaiOrange text-white animate-pulse">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                進行中
+              </span>
+            `;
+            timeClass = 'text-white bg-thaiOrange';
+          }
+
+          const tzTag = spot.tzNote
+            ? `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${spot.tzNote}</span>`
+            : '';
+
+          htmlParts.push(`
+            <article
+              id="spot-row-${spot.id}"
+              onclick="openModal('${spot.id}')"
+              class="cursor-pointer rounded-2xl border px-3.5 py-3 sm:px-4 sm:py-3.5 transition-all duration-300 flex items-center justify-between gap-2.5 sm:gap-3 scroll-mt-24 ${rowClass}"
+            >
+              <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <div class="flex flex-col items-start shrink-0 min-w-[76px] sm:min-w-[84px]">
+                  <span class="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-bold tabular-nums ${timeClass}">
+                    ${spot.start}-${spot.end}
+                  </span>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                    ${badgeHtml}
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sand text-tealDeep/80 border border-slate-200/50">
+                      ${spot.category}
+                    </span>
+                    ${tzTag}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-tealDeep truncate">
+                    <span class="mr-1">${spot.emoji}</span>${spot.name}
+                  </h3>
+                </div>
+              </div>
+              <!-- 右側：景點介紹與導航按鈕 -->
+              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                <button
+                  onclick="openModal('${spot.id}')"
+                  aria-label="景點介紹"
+                  class="px-2.5 py-2 rounded-xl bg-sand hover:bg-slate-200/80 text-tealDeep text-[11px] sm:text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>景點介紹</span>
+                </button>
+                <a
+                  href="${getGoogleMapsUrl(spot.mapQuery)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Google Maps 導航"
+                  class="px-2.5 py-2 rounded-xl ${
+                    status === 'active'
+                      ? 'bg-thaiOrange hover:bg-[#c85510] text-white shadow-sm'
+                      : 'bg-tealDeep hover:bg-tealMid text-white'
+                  } text-[11px] sm:text-xs font-bold transition flex items-center gap-1 whitespace-nowrap"
+                >
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="hidden sm:inline">導航</span>
+                </a>
+              </div>
+            </article>
+          `);
+        }
+
+        htmlParts.push(`
+            </div>
+          </section>
+        `);
+      }
+
+      list.innerHTML = htmlParts.join('');
+      if (window.lucide) lucide.createIcons();
+
+      if (shouldScroll && firstTargetId) {
+        const anchorEl = document.getElementById(firstTargetId);
+        if (anchorEl) {
+          setTimeout(() => {
+            anchorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        }
+      }
+    }
+
+    // ==========================================
+    // 4. Pop-up Modal 控制
+    // ==========================================
+    function findSpotById(id) {
+      return allSpots.find(s => s.id === id) || null;
+    }
+
+    function openModal(spotId) {
+      const spot = findSpotById(spotId);
+      if (!spot) return;
+      currentSpotForModal = spot;
+
+      document.getElementById('modal-emoji').textContent = spot.emoji;
+      const tzExtra = spot.tzNote ? ` (${spot.tzNote})` : '';
+      document.getElementById('modal-time-badge').innerHTML =
+        `<i data-lucide="clock" class="w-3 h-3"></i> ${spot.dayShort} ${spot.dateLabel} • ${spot.start}–${spot.end}${tzExtra}`;
+      document.getElementById('modal-title').textContent = spot.name;
+      document.getElementById('modal-en-title').textContent = spot.enName;
+      document.getElementById('modal-description').textContent = spot.description;
+      document.getElementById('modal-transport').textContent = spot.transport;
+      document.getElementById('modal-tips').textContent = spot.tips;
+      document.getElementById('modal-highlights').innerHTML = spot.highlights
+        .map(h => `<li class="flex items-start gap-2"><span class="text-thaiOrange font-bold mt-0.5">✓</span><span>${h}</span></li>`)
+        .join('');
+      document.getElementById('modal-map-btn').href = getGoogleMapsUrl(spot.mapQuery);
+
+      const modal = document.getElementById('spot-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('spot-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-bottom-close').addEventListener('click', closeModal);
+    document.getElementById('spot-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'spot-modal') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // ==========================================
+    // 5. 模擬時間測試面板
+    // ==========================================
+    const toggleSimBtn = document.getElementById('toggle-sim-btn');
+    const simPanel = document.getElementById('sim-panel');
+    const simIndicator = document.getElementById('sim-indicator');
+    const timeSlider = document.getElementById('time-slider');
+    const simLabel = document.getElementById('simulated-time-label');
+    const resetBtn = document.getElementById('reset-time-btn');
+
+    toggleSimBtn.addEventListener('click', () => {
+      simPanel.classList.toggle('hidden');
+    });
+
+    function updateSimDateButtons() {
+      document.querySelectorAll('.sim-date-btn').forEach(btn => {
+        if (isSimulatedMode && btn.dataset.date === simDateStr) {
+          btn.classList.add('bg-tealDeep', 'text-white');
+          btn.classList.remove('bg-sand', 'text-tealDeep');
+        } else {
+          btn.classList.remove('bg-tealDeep', 'text-white');
+          btn.classList.add('bg-sand', 'text-tealDeep');
+        }
+      });
+    }
+
+    function applySimulatedDateTime(dateStr, minutes, shouldScroll = true) {
+      isSimulatedMode = true;
+      simDateStr = dateStr;
+      simMinutes = Number(minutes);
+      timeSlider.value = simMinutes;
+      const shortDate = dateStr.slice(5).replace('-', '/');
+      simLabel.textContent = `模擬 ${shortDate} ${formatMinutesToTime(simMinutes)}`;
+      simIndicator.classList.remove('hidden');
+      resetBtn.classList.remove('hidden');
+      updateSimDateButtons();
+      renderItineraryList(shouldScroll);
+    }
+
+    document.querySelectorAll('.sim-date-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applySimulatedDateTime(btn.dataset.date, simMinutes, true);
+      });
+    });
+
+    timeSlider.addEventListener('input', (e) => {
+      applySimulatedDateTime(simDateStr, e.target.value, false);
+    });
+
+    document.querySelectorAll('.quick-time-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applySimulatedDateTime(btn.dataset.date, btn.dataset.time, true);
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      isSimulatedMode = false;
+      simLabel.textContent = '使用系統即時時間';
+      simIndicator.classList.add('hidden');
+      resetBtn.classList.add('hidden');
+      updateSimDateButtons();
+      const now = new Date();
+      timeSlider.value = Math.min(1380, Math.max(420, now.getHours() * 60 + now.getMinutes()));
+      renderItineraryList(true);
+    });
+
+    // ==========================================
+    // 6. 初始化啟動
+    // ==========================================
+    function init() {
+      updateSystemClock();
+      const now = new Date();
+      timeSlider.value = Math.min(1380, Math.max(420, now.getHours() * 60 + now.getMinutes()));
+      renderItineraryList(false);
+
+      // 每 15 秒更新系統時間與行程狀態（非模擬模式下）
+      setInterval(() => {
+        updateSystemClock();
+        if (!isSimulatedMode) {
+          renderItineraryList(false);
+        }
+      }, 15000);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
