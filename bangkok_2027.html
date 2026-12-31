@@ -875,10 +875,11 @@
               class="cursor-pointer rounded-2xl border px-3.5 py-4 sm:px-4 sm:py-4 min-h-[84px] transition-all duration-300 flex items-center justify-between gap-2.5 sm:gap-3 scroll-mt-24 ${rowClass}"
             >
               <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <div class="flex flex-col items-start shrink-0 min-w-[76px] sm:min-w-[84px]">
-                  <span class="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-bold tabular-nums ${timeClass}">
-                    ${spot.start}-${spot.end}
-                  </span>
+                <!-- 左側直列式時間欄（上下兩行，釋放右側景點文字寬度） -->
+                <div class="flex flex-col items-center justify-center shrink-0 w-14 py-1.5 rounded-xl tabular-nums ${timeClass}">
+                  <span class="text-xs font-extrabold leading-none">${spot.start}</span>
+                  <span class="w-px h-2 my-1 bg-current opacity-35" aria-hidden="true"></span>
+                  <span class="text-[10px] font-medium leading-none opacity-75">${spot.end}</span>
                 </div>
 
                 <div class="min-w-0 flex-1">
