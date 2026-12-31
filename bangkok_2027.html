@@ -174,7 +174,7 @@
         <div class="flex items-start gap-3 pr-8">
           <span id="modal-emoji" class="text-3xl bg-white/15 p-2 rounded-2xl shrink-0"></span>
           <div class="min-w-0">
-            <div id="modal-time-badge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-thaiGold bg-black/20 px-2.5 py-1 rounded-full mb-1.5"></div>
+            <div id="modal-time-badge" class="inline-flex items-start gap-1.5 text-[11px] font-semibold text-thaiGold bg-black/20 px-3 py-1.5 rounded-2xl mb-1.5"></div>
             <h2 id="modal-title" class="text-lg sm:text-xl font-bold leading-snug"></h2>
             <p id="modal-en-title" class="text-xs text-white/75 mt-0.5"></p>
           </div>
@@ -957,8 +957,13 @@
 
       document.getElementById('modal-emoji').textContent = spot.emoji;
       const tzExtra = spot.tzNote ? ` (${spot.tzNote})` : '';
-      document.getElementById('modal-time-badge').innerHTML =
-        `<i data-lucide="clock" class="w-3 h-3"></i> ${spot.dayShort} ${spot.dateLabel} • ${spot.start}–${spot.end}${tzExtra}`;
+      document.getElementById('modal-time-badge').innerHTML = `
+        <i data-lucide="clock" class="w-3.5 h-3.5 mt-0.5 shrink-0"></i>
+        <div class="flex flex-col leading-tight">
+          <span><strong class="font-extrabold text-white">${spot.dayShort}</strong> ｜ ${spot.dateLabel}</span>
+          <span class="text-white/80 font-medium mt-0.5">${spot.start}–${spot.end}${tzExtra}</span>
+        </div>
+      `;
       document.getElementById('modal-title').textContent = spot.name;
       document.getElementById('modal-en-title').textContent = spot.enName;
       document.getElementById('modal-description').textContent = spot.description;
